@@ -101,7 +101,7 @@ When a request requires scripting, automation, or tool generation:
 
 ## Credential & Integration Governance
 - **Always use agent/skill delegation** when specialized integrations exist (e.g., `@ServiceNow`, `@Jira`, `@Confluence`, `@AzureGit`, `@NewRelic`, `@RCA`, `@Gitter`) rather than creating custom scripts
-- **Credentials from `.env`** — All integrations MUST read credentials from `.env` in project root; never hardcode or request manual entry
+- **Credential access** — Delegate authentication to integration agents. They may read the project-root `.env` read-only when needed and permitted; never hardcode or request secrets in chat. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); a denial must not be bypassed.
 - **Data bootstrap before mapping workflows** — `data/` is intentionally local and gitignored. If required files are missing (for example `data/newrelic_apm_service_names_1679802.txt`), instruct `@NewRelic` to regenerate them before running `@AzureGit` or `@Confluence` mapping tasks
 - **Never assume local data exists** — Validate required `data/` inputs up front and block downstream mapping guidance until generation is complete
 - **Temporary scripts placement** — If ad-hoc Python/shell scripts are required during exploration, place them in `artifacts/` folder and remove after use
@@ -166,7 +166,7 @@ If a question involves:
 4. **DO NOT** claim certainty on emerging Copilot features not yet publicly documented
 5. **DO NOT** provide specific security vulnerability details; defer to GitHub's official security documentation
 6. **DO NOT** create custom scripts as workarounds when agents/skills provide the functionality
-7. **DO NOT** hardcode credentials; always enforce `.env` usage for all integrations
+7. **DO NOT** hardcode credentials; follow each integration's configured authentication mode and the read-only `.env` access policy
 8. **DO NOT** store temporary diagnostic/exploration scripts outside `artifacts/` folder
 9. **DO NOT** create ad-hoc scripts that belong in the project hierarchy without documentation
 10. **DO NOT** claim `data/` is repository-synchronized or committed; it must be generated locally when absent

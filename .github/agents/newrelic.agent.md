@@ -37,6 +37,8 @@ Your primary responsibilities:
 
 # Credential Model
 
+Read the project-root `.env` read-only using the existing authentication loader when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
 Use only these environment variables:
 - `NEWRELIC_API_KEY` — User API Key (starts with `NRAK-`)
 - `NEWRELIC_ACCOUNT_IDS` — single account ID or comma-separated list (e.g. `1234567,2345678,3456789`)

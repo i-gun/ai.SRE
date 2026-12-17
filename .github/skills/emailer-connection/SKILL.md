@@ -8,6 +8,8 @@ keywords: ['outlook', 'com', 'pywin32', 'email', 'connection', 'validation']
 
 This skill validates that the local Outlook desktop client is installed, running, and reachable via COM automation before any send/read operation executes. Unlike other integrations in this repository, **no authentication secrets are stored in `.env`** — the agent rides the already-authenticated Outlook session on the local machine.
 
+Read the project-root `.env` read-only for non-secret configuration when needed and permitted. Follow [integration governance](../../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); never bypass an access denial.
+
 ## Reuse-First Tooling Policy
 - Prefer existing promoted tooling, shared functions, and approved libraries before adding new automation.
 - If a new artifact is needed, extend the smallest existing one or make it promotion-ready with configurable inputs, minimal dependencies, clear logging/error handling, and a usage example.

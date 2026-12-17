@@ -9,7 +9,7 @@ This is the maintained catalog for selecting the appropriate `@AgentName` integr
 
 ## Shared Operating Model
 
-- Integrations load credentials from the repository-root `.env`; do not place credentials in prompts, scripts, or tracked files.
+- Integrations may read the repository-root `.env` read-only when needed and permitted; do not place credentials in prompts, scripts, or tracked files. See [integration governance](INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file).
 - Delegate work to the specialized agent before considering a custom script. Reusable additions belong in `scripts/<service>/`; temporary diagnostics belong in `artifacts/` and are removed after use.
 - Treat agent findings as evidence requiring appropriate human review, especially for security, production mutation, and root-cause conclusions.
 - `data/` is generated locally and ignored by Git. Regenerate required inputs after cloning rather than assuming they are available.
@@ -36,6 +36,27 @@ This is the maintained catalog for selecting the appropriate `@AgentName` integr
 | `@Dynatrace` | Grail/DQL log search and trends, Smartscape dependencies, Problems v2 investigation, and Davis AI evidence-led RCA | `dynatrace-authentication`, `dynatrace-monitoring-operations`, `dynatrace-problem-operations` | Single configured environment only. Acknowledgment is an audit-trail comment, never a status mutation; explicit user intent is required to post it. |
 | `@RCA` | Evidence-driven incident investigation that correlates telemetry, tickets, knowledge, and source attribution into an RCA report | New Relic, ServiceNow, Jira, Confluence, AzureGit, RCA analysis, and report workflow skills | Requires explicit `APPROVE_RUN_RCA` before execution; distinguishes corroborated evidence from hypotheses. |
 | `@Emailer` | Outlook desktop folder reading and redaction-aware, recipient-governed draft composition | `emailer-connection`, `emailer-mail-operations` | Uses local Outlook COM without OAuth credentials; recipient domain allowlisting is fail-closed and drafts require human review. |
+
+## Agent Authentication
+
+Use each agent's
+existing authentication skill; never reveal credential values. Existing process
+environment values take precedence in the shared bootstrap unless explicitly overridden
+by the relevant loader.
+
+| Agent | Authentication procedure |
+|---|---|
+| `@Advisor` | Orchestrates and delegates platform authentication to the relevant agents; no separate integration credential. |
+| `@Gitter` | Uses [gitter-credentials](../.github/skills/gitter-credentials/SKILL.md) for Git identity, HTTPS token or SSH, optional signing, and configured profiles; PR workflows use the separate `GITHUB_PR_TOKEN`. |
+| `@ServiceNow` | Uses [servicenow-authentication](../.github/skills/servicenow-authentication/SKILL.md); explicit Basic or OAuth client-credentials mode, host and assignment-group scope. No automatic mode fallback. |
+| `@Jira` | Uses [jira-authentication](../.github/skills/jira-authentication/SKILL.md) with `JIRA_HOST`, `JIRA_USERNAME`, and `JIRA_API_TOKEN`. |
+| `@Confluence` | Uses [confluence-authentication](../.github/skills/confluence-authentication/SKILL.md) with Jira host and credentials plus `CONFLUENCE_SPACE_KEY`. |
+| `@AzureGit` | Uses [azuregit-authentication](../.github/skills/azuregit-authentication/SKILL.md) with `AZURE_ORG`, the `AZURE_PROJECT` allowlist, and `AZURE_PAT`. |
+| `@AzurePortal` | Uses [azureportal-authentication](../.github/skills/azureportal-authentication/SKILL.md) with explicit Azure CLI, managed-identity, or service-principal mode and configured scope. Only service-principal mode requires a client secret. |
+| `@NewRelic` | Uses [newrelic-authentication](../.github/skills/newrelic-authentication/SKILL.md) with `NEWRELIC_API_KEY` and `NEWRELIC_ACCOUNT_IDS`; alert acknowledgment also uses `NEWRELIC_USERNAME`. |
+| `@Dynatrace` | Uses [dynatrace-authentication](../.github/skills/dynatrace-authentication/SKILL.md) with `DYNATRACE_ENVIRONMENT_URL`, `DYNATRACE_API_TOKEN`, and `DYNATRACE_USERNAME`. |
+| `@RCA` | Delegates platform lookups and authentication to the corresponding integration agents and their skills for the active streams. |
+| `@Emailer` | Uses [emailer-connection](../.github/skills/emailer-connection/SKILL.md) with an already-signed-in Outlook desktop session; `.env` supplies non-secret settings only. |
 
 ## Dynatrace Integration
 

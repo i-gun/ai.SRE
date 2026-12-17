@@ -8,6 +8,8 @@ keywords: ['confluence', 'authentication', 'env', 'space', 'validation']
 
 This skill validates and normalizes Confluence access configuration from `.env` before Confluence knowledge operations are executed.
 
+Read the project-root `.env` read-only using the existing loader when needed and permitted. Follow [integration governance](../../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); never bypass an access denial.
+
 ## Reuse-First Tooling Policy
 - Prefer existing promoted tooling, shared functions, and approved libraries before adding new automation.
 - If a new artifact is needed, extend the smallest existing one or make it promotion-ready with configurable inputs, minimal dependencies, clear logging/error handling, and a usage example.
