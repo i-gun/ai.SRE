@@ -228,7 +228,7 @@ skills. Update the skill and its owning agent definition when changing a workflo
 Senior advisor specializing in GitHub Copilot AI tools architecture and enterprise adoption strategies.
 
 ### Gitter Agent
-Expert Git workflow strategist for repository optimization and team collaboration.
+Expert Git workflow strategist for repository optimization and team collaboration using `.env` credentials.
 
 ### ServiceNow Agent
 Incident lifecycle operations agent for secure ServiceNow communication using `.env` credentials, including incident creation, assignment/reassignment, priority changes, and incident-to-problem linkage.
@@ -237,7 +237,7 @@ Incident lifecycle operations agent for secure ServiceNow communication using `.
 Jira Cloud operations agent for project lookup, dashboard discovery, issue search, fetch, create, update, comment, and issue linking using `.env` credentials.
 
 ### Confluence Agent
-Confluence knowledge operations agent for scoped page browsing, CQL search, content retrieval, cross-page service relationship discovery, and service-flow graph generation.
+Confluence knowledge operations agent for scoped page browsing, CQL search, content retrieval, cross-page service relationship discovery, and service-flow graph generation using `.env` credentials.
 
 ### AzureGit Agent
 Azure DevOps Git read-only operations agent for scoped multi-project repository lookup, code search, and lightweight codebase analysis using `.env` credentials.
@@ -260,7 +260,7 @@ Local mail integration agent operating against the already-authenticated Outlook
 ## Skills
 
 ### Gitter Credentials Skill
-Secure credential management for Git operations with support for SSH keys, tokens, and GPG signing.
+Secure credential management for Git operations with support for SSH keys, tokens, and GPG signing loaded from `.env`.
 
 ### ServiceNow Authentication Skill
 Credential validation and normalization for ServiceNow host, username, and password loaded from `.env`.
@@ -667,5 +667,17 @@ This section is automatically maintained by pre-commit hooks.
 - `.github/skills/servicenow-authentication/SKILL.md` - 4 line changes
 - `docs/AGENT_CAPABILITIES.md` - 26 line changes
 - `docs/INTEGRATION_GOVERNANCE.md` - 16 line changes
+
+
+
+## Recent Changes
+
+**Updated: 2026-12-17 16:59:09**
+
+**Files Modified** (4):
+- `.copilot-instructions.md` - 19 line changes
+- `README.md` - 8 line changes
+- `docs/AGENT_CAPABILITIES.md` - 5 line changes
+- `docs/INTEGRATION_GOVERNANCE.md` - 5 line changes
 
 

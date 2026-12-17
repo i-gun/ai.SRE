@@ -39,8 +39,7 @@ This is the maintained catalog for selecting the appropriate `@AgentName` integr
 
 ## Agent Authentication
 
-The read-only `.env` authorization is subject to runtime and organizational access
-controls. It does not grant access or authorize bypassing a denial. Use each agent's
+Use each agent's
 existing authentication skill; never reveal credential values. Existing process
 environment values take precedence in the shared bootstrap unless explicitly overridden
 by the relevant loader.

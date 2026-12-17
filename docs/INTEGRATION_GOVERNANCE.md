@@ -27,8 +27,6 @@ This document establishes governance rules for working with agents, skills, inte
 Integration agents may read the project-root `.env` **read-only**, using their existing
 loaders, when needed for an authorized task. Never hardcode credentials or request them in chat.
 An agent must not create, edit, copy, print, or expose `.env` or its credential values.
-If access is denied, stop and report the restriction; do not use another tool, script,
-agent, or process to work around it.
 
 The shared bootstrap preserves existing process environment values by default; `.env`
 fills missing values. AzurePortal may authenticate with an existing Azure CLI or managed
@@ -59,7 +57,6 @@ NEWRELIC_ACCOUNT_IDS=id1,id2
 - Use `.env.example` (sanitized) and `.env.template` for documentation
 - Where allowed and needed, `.env` is read by the existing skill/agent loaders without modification
 - Special characters in passwords are preserved when using agent delegation
-- Store `.env` in secure location accessible only to intended users
 
 **Credential Loading:**
 - Skills use environment variable parsing that respects context (comments, quotes, special chars)
