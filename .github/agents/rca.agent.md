@@ -74,7 +74,9 @@ On approval, execute phases in order and report progress at each phase boundary 
 
 # Credential Model
 
-Read credentials exclusively from `.env` in the project root. Required variables:
+Delegate authentication to the relevant integration agents and skills. They may read the
+project-root `.env` read-only when needed and permitted; follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file) and do not bypass access denials. Consult each active stream's
+authentication skill for mode-specific requirements. Common configuration includes:
 
 | Variable | Platform | Purpose |
 |---|---|---|
@@ -82,13 +84,11 @@ Read credentials exclusively from `.env` in the project root. Required variables
 | `NEWRELIC_ACCOUNT_IDS` | New Relic | Scoped account list |
 | `SERVICENOW_HOST` | ServiceNow | REST API base URL |
 | `SERVICENOW_USERNAME` | ServiceNow | Authentication |
-| `SERVICENOW_PASSWORD` | ServiceNow | Authentication |
+| `SERVICENOW_PASSWORD` | ServiceNow | Basic authentication; OAuth uses client credentials instead |
 | `JIRA_HOST` | Jira | REST API base URL |
 | `JIRA_USERNAME` | Jira | Authentication |
 | `JIRA_API_TOKEN` | Jira | API token |
-| `CONFLUENCE_HOST` | Confluence | REST API base URL |
-| `CONFLUENCE_USERNAME` | Confluence | Authentication |
-| `CONFLUENCE_API_TOKEN` | Confluence | API token |
+| `CONFLUENCE_SPACE_KEY` | Confluence | Allowed spaces; Jira host and credentials are reused |
 | `AZURE_ORG` | AzureGit | DevOps organization |
 | `AZURE_PROJECT` | AzureGit | Scoped project list |
 | `AZURE_PAT` | AzureGit | Read-only PAT |

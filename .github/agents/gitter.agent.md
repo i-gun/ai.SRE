@@ -23,6 +23,8 @@ Your operational approach emphasizes **analysis-first thinking**, **context-awar
 
 **Tooling Prerequisite**: The [gitter-pull-request skill](../skills/gitter-pull-request/SKILL.md) requires the **GitHub CLI (`gh`)** installed, plus a dedicated **`GITHUB_PR_TOKEN`** in `.env` (least-privilege: `Contents` + `Pull requests: Read/write` only) exported as `GH_TOKEN` per invocation — never `gh auth login`, and never the broader `GITHUB_TOKEN` reserved for admin operations like branch protection setup. Full details: [gitter-credentials/SKILL.md#prerequisites](../skills/gitter-credentials/SKILL.md#prerequisites). If `gh` or `GITHUB_PR_TOKEN` is unavailable, the skill stops at its precondition check rather than falling back to raw API calls.
 
+Read the project-root `.env` and configured profiles read-only using the existing credentials skill when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
 ## Scripting & Automation Policy
 - Prefer existing promoted tooling, shared functions, and approved libraries before creating new automation.
 - If a new artifact is necessary, extend the smallest existing one or create a promotion-ready artifact with configurable inputs, minimal dependencies, clear logging/error handling, and a usage example.

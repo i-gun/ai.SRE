@@ -46,6 +46,8 @@ Your primary responsibilities:
 
 # Credential Model
 
+Read the project-root `.env` read-only using the existing authentication loader when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
 Use `SERVICENOW_AUTH_MODE=basic` (default) or `oauth_client_credentials`:
 - `SERVICENOW_HOST`
 - `SERVICENOW_ASSIGNMENT_GROUPS`

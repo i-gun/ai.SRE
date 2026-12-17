@@ -34,6 +34,8 @@ Your primary responsibilities:
 
 # Credential Model
 
+Read the project-root `.env` read-only for non-secret configuration when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
 **No authentication secrets are required.** This agent relies entirely on the local, already-signed-in Outlook desktop session. `.env` holds only non-secret configuration:
 
 - `EMAILER_MAILBOX_ADDRESS` (optional — validated against the signed-in account)

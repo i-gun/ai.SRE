@@ -8,6 +8,8 @@ keywords: ['git', 'credentials', 'github', 'ssh', 'gpg', 'environment', 'configu
 
 Enables the Gitter Git workflow agent to securely manage and load Git credentials, GitHub authentication tokens, SSH keys, and GPG signing configurations from environment-specific `.env` files.
 
+Read the project-root `.env` and configured profiles read-only using the existing loader when needed and permitted. Follow [integration governance](../../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); never bypass an access denial. Configuration setup or edits require separate authorization.
+
 ## Purpose
 
 This skill provides secure, profile-aware credential management for:

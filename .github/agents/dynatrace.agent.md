@@ -39,6 +39,8 @@ Your primary responsibilities:
 
 # Credential Model
 
+Read the project-root `.env` read-only using the existing authentication loader when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
 Use only these environment variables:
 - `DYNATRACE_ENVIRONMENT_URL` — Environment base URL, no trailing slash
   (e.g. `https://abc12345.live.dynatrace.com`)

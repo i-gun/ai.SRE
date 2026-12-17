@@ -639,3 +639,33 @@ This section is automatically maintained by pre-commit hooks.
 - `tests/test_servicenow_scripts.py` - 43 line changes
 
 
+
+## Recent Changes
+
+**Updated: 2026-12-17 14:56:34**
+
+**Files Modified** (22):
+- `.github/agents/advisor.agent.md` - 6 line changes
+- `.github/agents/azuregit.agent.md` - 4 line changes
+- `.github/agents/azureportal.agent.md` - 3 line changes
+- `.github/agents/confluence.agent.md` - 4 line changes
+- `.github/agents/dynatrace.agent.md` - 4 line changes
+- `.github/agents/emailer.agent.md` - 4 line changes
+- `.github/agents/gitter.agent.md` - 4 line changes
+- `.github/agents/jira.agent.md` - 4 line changes
+- `.github/agents/newrelic.agent.md` - 4 line changes
+- `.github/agents/rca.agent.md` - 12 line changes
+- `.github/agents/servicenow.agent.md` - 4 line changes
+- `.github/skills/azuregit-authentication/SKILL.md` - 4 line changes
+- `.github/skills/azureportal-authentication/SKILL.md` - 4 line changes
+- `.github/skills/confluence-authentication/SKILL.md` - 4 line changes
+- `.github/skills/dynatrace-authentication/SKILL.md` - 4 line changes
+- `.github/skills/emailer-connection/SKILL.md` - 4 line changes
+- `.github/skills/gitter-credentials/SKILL.md` - 4 line changes
+- `.github/skills/jira-authentication/SKILL.md` - 4 line changes
+- `.github/skills/newrelic-authentication/SKILL.md` - 4 line changes
+- `.github/skills/servicenow-authentication/SKILL.md` - 4 line changes
+- `docs/AGENT_CAPABILITIES.md` - 26 line changes
+- `docs/INTEGRATION_GOVERNANCE.md` - 16 line changes
+
+

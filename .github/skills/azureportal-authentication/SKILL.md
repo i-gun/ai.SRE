@@ -8,6 +8,8 @@ keywords: ['azure', 'azureportal', 'entra', 'authentication', 'managed-identity'
 
 Validate the project-root `.env` configuration and construct the explicitly selected Entra credential for AzurePortal read-only resource and monitoring operations.
 
+Read `.env` read-only using the existing loader when needed and permitted. Follow [integration governance](../../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); never bypass an access denial.
+
 ## Required Configuration
 
 - `AZUREPORTAL_AUTH_MODE`: exactly `azure_cli`, `managed_identity`, or `service_principal`; there is no fallback.
