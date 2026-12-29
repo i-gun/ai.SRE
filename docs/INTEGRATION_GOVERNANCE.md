@@ -28,6 +28,10 @@ Integration agents may read the project-root `.env` **read-only**, using their e
 loaders, when needed for an authorized task. Never hardcode credentials or request them in chat.
 An agent must not create, edit, copy, print, or expose `.env` or its credential values.
 
+Organization content-exclusion rules take precedence over repository instructions.
+If `.env` access is denied, stop and ask an authorized administrator to review
+the policy; do not bypass the denial using another tool or loader.
+
 The shared bootstrap preserves existing process environment values by default; `.env`
 fills missing values. AzurePortal may authenticate with an existing Azure CLI or managed
 identity, and Emailer uses an already-signed-in Outlook session rather than an `.env`

@@ -8,8 +8,6 @@ keywords: ['servicenow', 'authentication', 'env', 'credentials', 'validation']
 
 This skill validates and normalizes ServiceNow credentials from `.env` before operational incident actions are executed.
 
-Read the project-root `.env` read-only using the existing loader when needed and permitted. Follow [integration governance](../../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); never bypass an access denial.
-
 ## Reuse-First Tooling Policy
 - Prefer existing promoted tooling, shared functions, and approved libraries before adding new automation.
 - If a new artifact is needed, extend the smallest existing one or make it promotion-ready with configurable inputs, minimal dependencies, clear logging/error handling, and a usage example.
@@ -18,7 +16,16 @@ Read the project-root `.env` read-only using the existing loader when needed and
 ## Required Environment Variables
 
 - `SERVICENOW_HOST`
-- `SERVICENOW_AUTH_MODE`: `basic` (default) or `oauth_client_credentials`
+- `SERVICENOW_AUTH_MODE`: `basic` (default), `oauth_client_credentials`, or
+  `playwright_session` (interactive browser login; HTTPS host required)
+- Optional: `SERVICENOW_PLAYWRIGHT_FALLBACK` (default `true`) uses a browser
+  login when Basic or OAuth credentials are rejected; actions then run as the
+  signed-in user. Session module: `scripts/servicenow/playwright_session_auth.py`
+- Optional: `SERVICENOW_PLAYWRIGHT_SESSION_CACHE` (default `false`) saves the
+  browser session DPAPI-encrypted under `%LOCALAPPDATA%` for reuse, limited by
+  `SERVICENOW_PLAYWRIGHT_SESSION_MAX_AGE_HOURS` (default `8`). Any program
+  running as the same Windows user can decrypt it; enable only on user request.
+  Module CLI: `--status`, `--logout` (local only; server session stays)
 - Basic only: `SERVICENOW_USERNAME`, `SERVICENOW_PASSWORD`
 - OAuth only: `SERVICENOW_CLIENT_ID`, `SERVICENOW_CLIENT_SECRET`
 - Optional OAuth: `SERVICENOW_TOKEN_URL`, `SERVICENOW_OAUTH_SCOPE`,
