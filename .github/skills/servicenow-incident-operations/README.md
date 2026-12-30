@@ -19,7 +19,9 @@ This skill enables secure ServiceNow incident operations from the local project 
 Set these in `.env`:
 
 - `SERVICENOW_HOST`
-- `SERVICENOW_AUTH_MODE`: `basic` (default) or `oauth_client_credentials`
+- `SERVICENOW_AUTH_MODE`: `basic` (default), `oauth_client_credentials`, or `playwright_session`
+- Optional: `SERVICENOW_PLAYWRIGHT_FALLBACK` (default `true`), browser login when credentials are rejected
+- Optional: `SERVICENOW_PLAYWRIGHT_SESSION_CACHE` (default `false`), encrypted reuse of the browser login across runs
 - Basic only: `SERVICENOW_USERNAME`, `SERVICENOW_PASSWORD`
 - OAuth only: `SERVICENOW_CLIENT_ID`, `SERVICENOW_CLIENT_SECRET`
 - Optional OAuth: `SERVICENOW_TOKEN_URL`, `SERVICENOW_OAUTH_SCOPE`,

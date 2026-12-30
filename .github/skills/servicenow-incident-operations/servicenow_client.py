@@ -21,13 +21,21 @@ from __future__ import annotations
 import os
 import re
 import math
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 from urllib.parse import urlsplit
 
 import requests
+
+_SCRIPTS_PATH = str(Path(__file__).resolve().parents[3] / "scripts" / "servicenow")
+if _SCRIPTS_PATH not in sys.path:
+    sys.path.append(_SCRIPTS_PATH)
+
+from playwright_session_auth import PlaywrightAuthError, PlaywrightSession  # noqa: E402
 
 
 class ServiceNowConfigError(Exception):
@@ -42,6 +50,10 @@ class ServiceNowAPIError(Exception):
     """Raised when ServiceNow API call fails."""
 
 
+class ServiceNowAuthRejected(ServiceNowAPIError):
+    """Raised when ServiceNow rejects the configured credentials."""
+
+
 @dataclass
 class ServiceNowConfig:
     host: str
@@ -54,10 +66,15 @@ class ServiceNowConfig:
     token_url: str = ""
     oauth_scope: str = ""
     oauth_client_auth_method: str = "client_secret_post"
+    playwright_fallback: bool = False
 
     def __post_init__(self) -> None:
-        if self.auth_mode not in {"basic", "oauth_client_credentials"}:
+        if self.auth_mode not in {"basic", "oauth_client_credentials", "playwright_session"}:
             raise ServiceNowConfigError("Unsupported SERVICENOW_AUTH_MODE")
+        if self.auth_mode == "playwright_session":
+            if urlsplit(self.host).scheme != "https":
+                raise ServiceNowConfigError("Browser-session authentication requires HTTPS")
+            return
         if self.auth_mode == "basic":
             return
         if not self.client_id or not self.client_secret:
@@ -130,6 +147,9 @@ class ServiceNowConfig:
             oauth_client_auth_method=os.getenv(
                 "SERVICENOW_OAUTH_CLIENT_AUTH_METHOD", "client_secret_post"
             ).strip().lower(),
+            playwright_fallback=os.getenv(
+                "SERVICENOW_PLAYWRIGHT_FALLBACK", "true"
+            ).strip().lower() not in {"false", "0", "no", "off"},
         )
 
     @staticmethod
@@ -189,7 +209,12 @@ class _ServiceNowOAuthAuth(requests.auth.AuthBase):
         except requests.RequestException:
             raise ServiceNowAPIError("ServiceNow OAuth token request failed") from None
         if response.status_code != 200:
-            raise ServiceNowAPIError(
+            error_type = (
+                ServiceNowAuthRejected
+                if response.status_code in (400, 401)
+                else ServiceNowAPIError
+            )
+            raise error_type(
                 f"ServiceNow OAuth token request failed (HTTP {response.status_code})"
             )
         try:
@@ -314,6 +339,10 @@ class ServiceNowClient:
 
     def __init__(self, config: ServiceNowConfig):
         self.config = config
+        self._fallback_session: Optional[PlaywrightSession] = None
+        if config.auth_mode == "playwright_session":
+            self.session = self._new_browser_session()
+            return
         self.session = requests.Session()
         self.session.auth = (
             (config.username, config.password)
@@ -326,6 +355,48 @@ class ServiceNowClient:
                 "Content-Type": "application/json",
             }
         )
+
+    def _new_browser_session(self) -> PlaywrightSession:
+        try:
+            return PlaywrightSession(self.config.host)
+        except PlaywrightAuthError as exc:
+            raise ServiceNowAPIError(str(exc)) from None
+
+    def _send(self, **kwargs: Any) -> Any:
+        """Send a request, falling back to a browser login if credentials are rejected."""
+        try:
+            if self._fallback_session is not None:
+                return self._fallback_session.request(**kwargs)
+            try:
+                response = self.session.request(**kwargs)
+            except ServiceNowAuthRejected as exc:
+                if not self._fallback_allowed():
+                    raise
+                return self._fall_back(str(exc), kwargs)
+        except PlaywrightAuthError as exc:
+            raise ServiceNowAPIError(str(exc)) from None
+        # 401 means nothing was executed, so sending once more is safe for writes.
+        # 403 is an authorization decision and must not be bypassed by switching user.
+        if response.status_code == 401 and self._fallback_allowed():
+            return self._fall_back("ServiceNow rejected the credentials (HTTP 401)", kwargs)
+        return response
+
+    def _fallback_allowed(self) -> bool:
+        # CI has nobody to complete an interactive login.
+        return (
+            self.config.playwright_fallback
+            and self.config.auth_mode != "playwright_session"
+            and not os.getenv("CI")
+        )
+
+    def _fall_back(self, reason: str, kwargs: Dict[str, Any]) -> Any:
+        print(f"{reason}; falling back to browser login.", file=sys.stderr)
+        try:
+            session = self._fallback_session or self._new_browser_session()
+            self._fallback_session = session
+            return session.request(**kwargs)
+        except PlaywrightAuthError as exc:
+            raise ServiceNowAPIError(f"{reason}; browser fallback failed: {exc}") from None
 
     @classmethod
     def from_env(cls) -> "ServiceNowClient":
@@ -343,7 +414,7 @@ class ServiceNowClient:
         json: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         try:
-            response = self.session.request(
+            response = self._send(
                 method=method,
                 url=self._url(path),
                 params=params,
@@ -1083,7 +1154,7 @@ class ServiceNowClient:
             raise ServiceNowValidationError("attachment_sys_id is required to download an attachment.")
 
         try:
-            response = self.session.request(
+            response = self._send(
                 method="GET",
                 url=self._url(f"{self.ATTACHMENT_TABLE_PATH}/{attachment_sys_id.strip()}/file"),
                 timeout=self.DEFAULT_TIMEOUT_SECONDS,

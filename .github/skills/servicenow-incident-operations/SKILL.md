@@ -17,14 +17,19 @@ This skill provides operational capabilities for incident lifecycle management i
 
 The skill expects these variables in `.env`:
 - `SERVICENOW_HOST` (example: `https://your-instance.service-now.com`)
-- `SERVICENOW_AUTH_MODE`: `basic` (default) or `oauth_client_credentials`
+- `SERVICENOW_AUTH_MODE`: `basic` (default), `oauth_client_credentials`, or `playwright_session`
 - Basic only: `SERVICENOW_USERNAME`, `SERVICENOW_PASSWORD`
 - OAuth only: `SERVICENOW_CLIENT_ID`, `SERVICENOW_CLIENT_SECRET`
 - Optional OAuth: `SERVICENOW_TOKEN_URL`, `SERVICENOW_OAUTH_SCOPE`,
   `SERVICENOW_OAUTH_CLIENT_AUTH_METHOD`
 - `SERVICENOW_ASSIGNMENT_GROUPS` (comma-separated list of designated assignment group names or sys_ids)
 
-See `docs/SERVICENOW_AUTHENTICATION.md`; no automatic authentication fallback.
+See `docs/SERVICENOW_AUTHENTICATION.md`. Rejected Basic or OAuth credentials fall
+back to an interactive browser login unless `SERVICENOW_PLAYWRIGHT_FALLBACK=false`;
+actions then run as the person who signs in.
+`SERVICENOW_PLAYWRIGHT_SESSION_CACHE=true` (default off) reuses that login
+across runs from a DPAPI-encrypted local file, so writes run as whoever last
+signed in; any program running as that Windows user can decrypt it.
 
 Security rules:
 - Do not log credential values

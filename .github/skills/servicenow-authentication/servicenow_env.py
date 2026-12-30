@@ -24,10 +24,15 @@ class ServiceNowAuthConfig:
     token_url: str = ""
     oauth_scope: str = ""
     oauth_client_auth_method: str = "client_secret_post"
+    playwright_fallback: bool = False
 
     def __post_init__(self) -> None:
-        if self.auth_mode not in {"basic", "oauth_client_credentials"}:
+        if self.auth_mode not in {"basic", "oauth_client_credentials", "playwright_session"}:
             raise ServiceNowAuthConfigError("Unsupported SERVICENOW_AUTH_MODE")
+        if self.auth_mode == "playwright_session":
+            if urlsplit(self.host).scheme != "https":
+                raise ServiceNowAuthConfigError("Browser-session authentication requires HTTPS")
+            return
         if self.auth_mode == "basic":
             return
         if not self.client_id or not self.client_secret:
@@ -100,6 +105,9 @@ def load_servicenow_auth_config_from_env() -> ServiceNowAuthConfig:
         oauth_client_auth_method=os.getenv(
             "SERVICENOW_OAUTH_CLIENT_AUTH_METHOD", "client_secret_post"
         ).strip().lower(),
+        playwright_fallback=os.getenv(
+            "SERVICENOW_PLAYWRIGHT_FALLBACK", "true"
+        ).strip().lower() not in {"false", "0", "no", "off"},
     )
 
 
