@@ -211,6 +211,35 @@ class TestValidateCredentials(unittest.TestCase):
         finally:
             Path(key_path).unlink(missing_ok=True)
 
+    def test_windows_ssh_key_skips_posix_permission_check(self) -> None:
+        with mock.patch("gitter_credentials.Path") as path_class, \
+             mock.patch("gitter_credentials.os.name", "nt"):
+            key = path_class.return_value.expanduser.return_value
+            key.exists.return_value = True
+            creds = self.loader._validate_credentials(self._ssh_config("key"))
+            self.assertEqual(creds.auth_method, AuthMethod.SSH)
+            key.stat.assert_not_called()
+
+    def test_posix_ssh_key_permissions_are_enforced(self) -> None:
+        with mock.patch("gitter_credentials.Path") as path_class, \
+             mock.patch("gitter_credentials.os.name", "posix"):
+            key = path_class.return_value.expanduser.return_value
+            key.exists.return_value = True
+            key.stat.return_value.st_mode = 0o100644
+            with self.assertRaisesRegex(CredentialError, "permissions too open"):
+                self.loader._validate_credentials(self._ssh_config("key"))
+            key.stat.return_value.st_mode = 0o100600
+            creds = self.loader._validate_credentials(self._ssh_config("key"))
+            self.assertEqual(creds.auth_method, AuthMethod.SSH)
+
+    def test_windows_missing_ssh_key_fails(self) -> None:
+        with mock.patch("gitter_credentials.Path") as path_class, \
+             mock.patch("gitter_credentials.os.name", "nt"):
+            key = path_class.return_value.expanduser.return_value
+            key.exists.return_value = False
+            with self.assertRaisesRegex(CredentialError, "SSH key not found"):
+                self.loader._validate_credentials(self._ssh_config("missing-key"))
+
     def test_invalid_email_format_raises(self) -> None:
         config = _valid_https_fields(GIT_USER_EMAIL="not-an-email")
         with self.assertRaises(CredentialError):

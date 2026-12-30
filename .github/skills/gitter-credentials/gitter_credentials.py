@@ -212,8 +212,8 @@ class CredentialsLoader:
                     errors.append(
                         f"SSH key not found: {ssh_key_path} (expanded: {expanded_path})"
                     )
-                # Check permissions (should be 600 for security)
-                if expanded_path.exists():
+                # POSIX mode bits do not represent Windows ACLs.
+                if expanded_path.exists() and os.name != 'nt':
                     mode = expanded_path.stat().st_mode
                     if mode & 0o077:  # Check if other/group have access
                         errors.append(

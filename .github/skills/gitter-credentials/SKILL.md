@@ -174,9 +174,12 @@ The Gitter agent will validate credentials before attempting remote operations:
 - ✓ `.env` file exists and is readable
 - ✓ Required fields populated (GIT_USER_NAME, GIT_USER_EMAIL)
 - ✓ GitHub authentication method specified and valid
-- ✓ SSH key path exists and has correct permissions (600)
+- ✓ SSH key path exists; on POSIX, group and other permission bits are unset
 - ✓ GPG key ID matches installed GPG keys (if signing enabled)
 - ✓ No hardcoded passwords in `.env` — only paths and tokens
+
+On Windows, the loader does not validate SSH key ACLs. Restrict access to the
+private key using Windows file security settings independently.
 
 ### Automatic Fallbacks
 If `.env` is not configured:
