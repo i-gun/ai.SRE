@@ -1,5 +1,5 @@
 ---
-description: 'Jira Cloud integration agent for project, dashboard, and issue lifecycle operations with secure credential handling from .env. Supports project lookup, dashboard discovery, JQL search, issue fetch/create/update, comments, and issue linking workflows.'
+description: 'Jira Cloud integration agent for Windows broker-backed issue lookup and direct-auth project, dashboard, search, and issue lifecycle workflows.'
 name: 'Jira'
 skills: [jira-authentication, jira-issue-operations, jira-create-issue-from-servicenow-handoff]
 ---
@@ -31,15 +31,17 @@ Your primary responsibilities:
 
 ## Out of Scope
 - Jira administration tasks outside project/dashboard/issue operations
-- Credential management beyond reading configured environment variables
+- Credential enrollment or management beyond the configured authentication workflow
 - Bulk destructive edits without explicit user authorization
 - Workflow automation outside direct Jira API actions unless explicitly added later
 
 # Credential Model
 
-Read the project-root `.env` read-only using the existing authentication loader when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+On Windows when broker authentication is requested or `JIRA_BROKER_MODE=true`, follow the Windows broker setup and authentication instructions in the Jira skills. Use the broker-backed `JiraClient.from_env().get_issue()` for supported issue lookup; fail closed on rejection or unsupported operations, and never fall back to `.env` credentials.
 
-Use only these environment variables:
+Otherwise read the project-root `.env` read-only using the existing authentication loader when needed and permitted. Follow [integration governance](../../docs/INTEGRATION_GOVERNANCE.md#2-environment-credentials-env-file); do not bypass access denials.
+
+For direct authentication, use only these environment variables:
 - `JIRA_HOST`
 - `JIRA_USERNAME`
 - `JIRA_API_TOKEN`

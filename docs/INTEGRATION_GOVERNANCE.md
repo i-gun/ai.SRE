@@ -71,7 +71,20 @@ NEWRELIC_ACCOUNT_IDS=id1,id2
 - Do NOT use `python-dotenv` directly in ad-hoc scripts (limited parsing)
 - Always delegate to agent/skill for credential loading
 
-### 3. Script Placement Hierarchy
+### 3. Local Authentication Broker (Opt-In)
+
+The repository's existing `.env` behavior remains the default. Integration scripts must not switch to the local broker unless the integration owner sets an explicit `*_BROKER_MODE=true` option.
+
+In broker mode:
+- Never read or import `.env` credentials through that integration path.
+- The operator may explicitly run the one-time `migrate-env` broker CLI procedure; it is not an integration runtime path and must never run automatically or expose credential values.
+- Never fall back to direct credentials if the broker is unavailable or rejects a request.
+- Use only allowlisted operations and configured HTTPS destinations.
+- Writes require the broker's exact-payload, single-use approval mechanism and the integration's existing workflow/idempotency checks.
+- Same-user mode is development-only unless the deployment owner accepts the unrestricted same-identity process risk.
+- Windows and macOS isolated transport claims require demonstrated OS peer identity and ACL enforcement. See [LOCAL_AUTHENTICATION_BROKER.md](LOCAL_AUTHENTICATION_BROKER.md).
+
+### 4. Script Placement Hierarchy
 
 **A. Temporary/Diagnostic Scripts → `artifacts/`**
 

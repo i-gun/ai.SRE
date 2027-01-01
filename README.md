@@ -716,3 +716,34 @@ This section is automatically maintained by pre-commit hooks.
 - `tests/test_gitter_credentials.py` - 31 line changes
 
 
+
+## Recent Changes
+
+**Updated: 2027-01-01 20:07:39**
+
+**New Files Added** (11):
+- `artifacts/auth_broker_config.example.json`
+- `docs/LOCAL_AUTHENTICATION_BROKER.md` - Documentation
+- `scripts/auth_broker/__init__.py` - Python implementation
+- `scripts/auth_broker/app.py` - Python implementation
+- `scripts/auth_broker/broker_client.py` - Python implementation
+- `scripts/auth_broker/cli.py` - Python implementation
+- `scripts/auth_broker/core.py` - Python implementation
+- `scripts/auth_broker/env_migration.py` - Python implementation
+- `scripts/auth_broker/operations.py` - Python implementation
+- `scripts/auth_broker/windows_pipe.py` - Python implementation
+- `tests/test_auth_broker.py` - Python implementation
+
+**Files Modified** (10):
+- `.env.template` - 20 line changes
+- `.github/agents/jira.agent.md` - 12 line changes
+- `.github/skills/jira-authentication/SKILL.md` - 10 line changes
+- `.github/skills/jira-issue-operations/SKILL.md` - 10 line changes
+- `.github/skills/jira-issue-operations/jira_client.py` - 140 line changes
+- `docs/INTEGRATION_GOVERNANCE.md` - 17 line changes
+- `requirements.txt` - 8 line changes
+- `scripts/bootstrap_shared.py` - 22 line changes
+- `scripts/jira/http_common.py` - 38 line changes
+- `tests/test_jira_client.py` - 19 line changes
+
+
