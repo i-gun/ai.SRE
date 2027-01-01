@@ -35,6 +35,32 @@ This skill validates and normalizes ServiceNow credentials from `.env` before op
 See `docs/SERVICENOW_AUTHENTICATION.md`. OAuth requires HTTPS. Username may remain
 as a workflow identity; its password is not required or sent in OAuth mode.
 
+## Playwright Browser Lifecycle
+
+- For `playwright_session` or interactive fallback, use the existing shared
+  ServiceNow page in the user's embedded browser; the user completes SSO/MFA.
+  Inspect and navigate that page using the embedded browser page tools, and
+  click or select visible controls as needed. Use page-scoped Playwright only
+  when the other page tools are insufficient, such as when they cannot inspect
+  an iframe. Do not launch a separate Chrome window or use the computer-use
+  desktop UI.
+- If fields, controls, or the workflow are unclear, consult the application's
+  Help/Learn guidance and ask the user for a choice or clarification rather
+  than guessing. Preserve all existing scope and approval safeguards.
+- Keep the same page and session open through all tasks, delegated subtasks,
+  handoffs, and verification; do not close, release, dispose, or log out until
+  all are complete. Coordinate without exporting cookies. If the required page
+  ID or shared session is unavailable to a participant, the session is lost,
+  or tooling cannot honor this lifecycle, stop the affected work and report
+  the limitation; never bypass authentication, authorization, or a 403.
+- This in-workflow lifetime does not authorize persistence across runs. The
+  encrypted session cache remains opt-in only, with the safeguards above. Never
+  print, export, or copy session cookies.
+- The current `scripts/servicenow/playwright_session_auth.py` launches its own
+  browser and closes it immediately after authentication. Do not use it directly
+  or via automatic fallback for this workflow. If a client cannot avoid that
+  fallback while meeting these requirements, stop and report the limitation.
+
 ## Responsibilities
 
 1. Validate required credential fields exist

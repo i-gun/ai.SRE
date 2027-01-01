@@ -1,0 +1,11 @@
+{
+  "mode": "same-user",
+  "allowed_principals": ["YOUR_WINDOWS_USER_OR_UNIX_NAME"],
+  "independent_approver_principals": [],
+  "destinations": {
+    "servicenow": ["https://your-instance.service-now.com"],
+    "newrelic": ["https://api.newrelic.com"],
+    "jira": ["https://your-domain.atlassian.net"],
+    "confluence": ["https://your-domain.atlassian.net"]
+  }
+}

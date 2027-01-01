@@ -6,14 +6,14 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_env_raw(env_path: Path, *, override_existing: bool = False) -> None:
-    """Load .env without python-dotenv to preserve special characters."""
+def iter_env_raw(env_path: Path) -> Iterator[tuple[str, str]]:
+    """Read environment entries without modifying the process environment."""
     if not env_path.exists():
         return
 
@@ -32,10 +32,16 @@ def load_env_raw(env_path: Path, *, override_existing: bool = False) -> None:
             ):
                 value = value[1:-1]
 
-            if override_existing:
-                os.environ[key] = value
-            else:
-                os.environ.setdefault(key, value)
+            yield key, value
+
+
+def load_env_raw(env_path: Path, *, override_existing: bool = False) -> None:
+    """Load .env without python-dotenv to preserve special characters."""
+    for key, value in iter_env_raw(env_path):
+        if override_existing:
+            os.environ[key] = value
+        else:
+            os.environ.setdefault(key, value)
 
 
 def bootstrap_paths(

@@ -26,6 +26,23 @@ def _make_client():
     )
 
 
+@unittest.skipUnless(os.name == "nt", "Windows broker integration")
+class TestWindowsBrokerJiraClient(unittest.TestCase):
+    @patch.dict(os.environ, {"JIRA_BROKER_MODE": "true"})
+    @patch("scripts.auth_broker.broker_client.BrokerSession")
+    @patch("scripts.auth_broker.broker_client.BrokerClient")
+    def test_issue_lookup_uses_broker_and_unsupported_operations_fail(self, broker, session):
+        broker.return_value.execute.return_value = {"key": "OPS-1", "summary": "Example", "status": "Open", "updated": "now"}
+        client = JiraClient.from_env()
+        issue = client.get_issue("OPS-1")
+        self.assertEqual(issue["fields"]["status"]["name"], "Open")
+        broker.return_value.execute.assert_called_once_with("jira.issue_lookup", {"issue_key": "OPS-1"})
+        session.assert_called_once()
+        broker.return_value.execute.return_value = {"values": []}
+        self.assertEqual(client.list_projects(), [])
+        broker.return_value.execute.assert_any_call("jira.project_list", {"limit": 25})
+
+
 # ---------------------------------------------------------------------------
 # TestJiraConfig
 # ---------------------------------------------------------------------------

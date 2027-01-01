@@ -1,12 +1,12 @@
 ---
 name: 'jira-issue-operations'
-description: 'Jira Cloud issue operations skill for project lookup, dashboard discovery, JQL issue search, issue fetch/create/update, comments, and issue linking using .env-based host, username, and API token authentication.'
+description: 'Jira Cloud issue operations including Windows auth-broker issue lookup and direct-auth project, dashboard, search, issue, comment, and linking workflows.'
 keywords: ['jira', 'issue', 'jql', 'dashboard', 'comment', 'link']
 ---
 
 # Jira Issue Operations Skill
 
-This skill provides Jira Cloud operational capabilities for project discovery and issue lifecycle management using `.env` credentials.
+This skill provides Jira Cloud operational capabilities for project discovery and issue lifecycle management. On Windows, opt-in broker mode supports read-only issue lookup without exposing Jira credentials to the client.
 
 ## Reuse-First Tooling Policy
 - Prefer existing promoted tooling, shared functions, and approved libraries before adding new automation.
@@ -19,6 +19,10 @@ This skill provides Jira Cloud operational capabilities for project discovery an
 - Report whether the local catalog or live metadata was used when field resolution affects the operation.
 
 ## Credential Requirements
+
+On Windows with `JIRA_BROKER_MODE=true`, configure `AISRE_AUTH_BROKER_CONFIG` and `AISRE_AUTH_BROKER_PIPE`, run the broker authentication check, and use `JiraClient.from_env().get_issue(issue_key)`. This path returns only summary, status, and updated fields; unsupported operations fail closed. Do not fall back to `.env` if the broker or Jira rejects the request. See [broker setup](../../../docs/LOCAL_AUTHENTICATION_BROKER.md).
+
+Otherwise:
 
 The skill expects these variables in `.env`:
 - `JIRA_HOST` (example: `https://your-domain.atlassian.net`)

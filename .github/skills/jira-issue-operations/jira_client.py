@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import os
 import time
 from dataclasses import dataclass
@@ -59,6 +60,139 @@ class JiraConfig:
         )
 
 
+class BrokerJiraClient:
+    """Broker-backed subset of the Jira client."""
+
+    @staticmethod
+    def _execute(operation: str, payload: Dict[str, Any], *, approval_token: Optional[str] = None) -> Dict[str, Any]:
+        from scripts.auth_broker.broker_client import BrokerClient, BrokerSession, BrokerUnavailableError
+
+        try:
+            with BrokerSession():
+                client = BrokerClient()
+                if approval_token:
+                    return client.execute(operation, payload, approval_token=approval_token)
+                return client.execute(operation, payload)
+        except BrokerUnavailableError as exc:
+            raise JiraAPIError(str(exc)) from exc
+
+    def list_projects(self, *, limit: int = 25) -> List[Dict[str, Any]]:
+        result = self._execute("jira.project_list", {"limit": JiraClient._normalize_limit(limit)})
+        values = result.get("values", [])
+        return values if isinstance(values, list) else []
+
+    def list_dashboards(self, *, limit: int = 25) -> List[Dict[str, Any]]:
+        result = self._execute("jira.dashboard_list", {"limit": JiraClient._normalize_limit(limit)})
+        values = result.get("values", [])
+        return values if isinstance(values, list) else []
+
+    def search_issues(self, *, jql: str, limit: int = 25, fields: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+        normalized_jql = jql.strip()
+        if not normalized_jql:
+            raise JiraValidationError("JQL is required for Jira issue search.")
+        payload: Dict[str, Any] = {"jql": normalized_jql, "limit": JiraClient._normalize_limit(limit)}
+        if fields is not None:
+            payload["fields"] = fields
+        result = self._execute("jira.issue_search", payload)
+        issues = result.get("issues", [])
+        return issues if isinstance(issues, list) else []
+
+    def get_issue(self, issue_key: str, *, fields: Optional[List[str]] = None) -> Dict[str, Any]:
+        normalized_issue_key = JiraClient._normalize_issue_key(issue_key)
+        payload: Dict[str, Any] = {"issue_key": normalized_issue_key}
+        if fields is not None:
+            payload["fields"] = fields
+        result = self._execute("jira.issue_lookup", payload)
+        if "fields" in result and isinstance(result["fields"], dict):
+            return {"key": result.get("key", normalized_issue_key), "fields": result["fields"]}
+        # Compatibility for broker implementations that return the narrow flat shape.
+        return {"key": result.get("key", normalized_issue_key), "fields": {
+            "summary": result.get("summary"),
+            "status": {"name": result.get("status")} if result.get("status") is not None else None,
+            "updated": result.get("updated"),
+        }}
+
+    def get_project_issue_types(self, *, project_key: str) -> List[str]:
+        project_key = project_key.strip()
+        if not project_key:
+            raise JiraValidationError("project_key is required for issue type lookup.")
+        result = self._execute("jira.project_issue_types", {"project_key": project_key})
+        records = result.get("issue_types", [])
+        if not isinstance(records, list):
+            return []
+        names = []
+        for record in records:
+            name = str(record.get("name") or "").strip() if isinstance(record, dict) else ""
+            if name and name not in names:
+                names.append(name)
+        return names
+
+    def create_issue(self, *, project_key: str, issue_type: str, summary: str, description: Optional[Any] = None,
+                     assignee: Optional[str] = None, priority: Optional[str] = None,
+                     labels: Optional[List[str]] = None, components: Optional[List[str]] = None,
+                     extra_fields: Optional[Dict[str, Any]] = None, verify_issue_type_available: bool = True,
+                     approval_token: Optional[str] = None) -> Dict[str, Any]:
+        fields: Dict[str, Any] = {"project": {"key": project_key.strip()},
+                                  "issuetype": {"name": issue_type.strip()}, "summary": summary.strip()}
+        if description:
+            fields["description"] = description
+        if assignee:
+            fields["assignee"] = {"id": assignee}
+        if priority:
+            fields["priority"] = {"name": priority}
+        if labels:
+            fields["labels"] = labels
+        if components:
+            fields["components"] = [{"name": item} for item in components]
+        if extra_fields:
+            fields.update(extra_fields)
+        return self._execute("jira.issue_create", {"fields": fields}, approval_token=approval_token)
+
+    def update_issue(self, issue_key: str, *, fields: Dict[str, Any], approval_token: Optional[str] = None) -> Dict[str, Any]:
+        return self._execute("jira.issue_update", {"issue_key": JiraClient._normalize_issue_key(issue_key), "fields": fields},
+                             approval_token=approval_token)
+
+    def resolve_team_id_from_project_history(self, *, project_key: str, team_name: str, limit: int = 50) -> str:
+        result = self._execute("jira.team_resolve", {"project_key": project_key, "team_name": team_name,
+                                                       "limit": JiraClient._normalize_limit(limit)})
+        team_id = result.get("team_id")
+        if not isinstance(team_id, str) or not team_id:
+            raise JiraValidationError("Unable to resolve team id")
+        return team_id
+
+    def add_attachment(self, issue_key: str, *, filename: str, content: bytes,
+                       content_type: Optional[str] = None, approval_token: Optional[str] = None) -> Dict[str, Any]:
+        if len(content) > 1024 * 1024:
+            raise JiraValidationError("Attachment content exceeds 1 MiB")
+        payload = {"issue_key": JiraClient._normalize_issue_key(issue_key), "filename": filename,
+                   "content_base64": base64.b64encode(content).decode("ascii"),
+                   "content_type": content_type or "application/octet-stream"}
+        return self._execute("jira.issue_attachment", payload, approval_token=approval_token)
+
+    def add_comment(self, issue_key: str, *, comment: str, approval_token: Optional[str] = None) -> Dict[str, Any]:
+        return self._execute("jira.add_comment", {"issue_key": JiraClient._normalize_issue_key(issue_key), "body": comment.strip()},
+                             approval_token=approval_token)
+
+    def link_issues(self, *, inward_issue_key: str, outward_issue_key: str, link_type: str = "Relates",
+                    comment: Optional[str] = None, approval_token: Optional[str] = None) -> Dict[str, Any]:
+        payload: Dict[str, Any] = {"inward_issue_key": inward_issue_key, "outward_issue_key": outward_issue_key,
+                                   "link_type": link_type}
+        if comment:
+            payload["comment"] = comment
+        return self._execute("jira.issue_link", payload, approval_token=approval_token)
+
+    def list_fields(self) -> List[Dict[str, Any]]:
+        result = self._execute("jira.field_catalog", {})
+        fields = result.get("fields", [])
+        return fields if isinstance(fields, list) else []
+
+    def get_create_meta(self, *, project_key: str, issue_type: str) -> Dict[str, Any]:
+        return self._execute("jira.create_meta", {"project_key": project_key, "issue_type": issue_type})
+
+    def __getattr__(self, name: str) -> Any:
+        raise JiraAPIError(f"Jira method '{name}' is unavailable in broker mode")
+
+
 class JiraClient:
     """Client wrapper for Jira Cloud project, dashboard, and issue operations."""
 
@@ -98,7 +232,9 @@ class JiraClient:
         )
 
     @classmethod
-    def from_env(cls) -> "JiraClient":
+    def from_env(cls) -> "JiraClient | BrokerJiraClient":
+        if os.name == "nt" and os.getenv("JIRA_BROKER_MODE", "").strip().lower() in {"1", "true", "yes", "on"}:
+            return BrokerJiraClient()
         return cls(JiraConfig.from_env())
 
     def _url(self, path: str) -> str:
