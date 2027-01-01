@@ -275,7 +275,7 @@ Credential validation and normalization for Jira Cloud host, username, and API t
 Jira Cloud Project, Dashboard, and Issue API operations for search, fetch, create, update, comment, and issue-link workflows.
 
 ### Confluence Authentication Skill
-Credential validation and normalization for Confluence access using Jira Cloud host, username, API token, and a dedicated Confluence space key from `.env`.
+Credential validation and normalization for Confluence access using the Jira Cloud host and username, a dedicated `CONFLUENCE_API_TOKEN`, and a Confluence space key from `.env`.
 
 ### Confluence Knowledge Operations Skill
 Confluence Cloud content operations for space browsing, CQL search, page retrieval, schema/service signal extraction, relationship linking, and service-flow graph construction.

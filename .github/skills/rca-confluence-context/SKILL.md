@@ -81,8 +81,8 @@ Behavior:
 
 ## Validation Standards
 
-- Do not proceed if `CONFLUENCE_HOST`, `CONFLUENCE_USERNAME`, or `CONFLUENCE_API_TOKEN` are absent
-- Do not search outside configured `CONFLUENCE_SPACE_KEYS` unless explicitly overridden
+- Do not proceed if `JIRA_HOST`, `JIRA_USERNAME`, `CONFLUENCE_API_TOKEN`, or `CONFLUENCE_SPACE_KEY` are absent
+- Do not search outside configured `CONFLUENCE_SPACE_KEY` spaces unless explicitly overridden
 - Do not infer architecture from pages that do not explicitly describe the target service
 - Truncate page content extracts to 1000 characters to avoid unbounded payloads
 - Report `knowledge_gaps` explicitly rather than returning empty sections silently

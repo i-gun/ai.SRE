@@ -51,6 +51,10 @@ JIRA_HOST=https://your-domain.atlassian.net
 JIRA_USERNAME=automation@example.com
 JIRA_API_TOKEN=api_token_value
 
+# Required for Confluence; JIRA_HOST and JIRA_USERNAME are shared
+CONFLUENCE_API_TOKEN=separate_confluence_token_value
+CONFLUENCE_SPACE_KEY=PLATFORM
+
 # Required variables for New Relic
 NEWRELIC_API_KEY=key_value
 NEWRELIC_ACCOUNT_IDS=id1,id2

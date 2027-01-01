@@ -1,5 +1,5 @@
 ---
-description: 'Confluence integration agent for corporate knowledge discovery using Jira credentials plus Confluence space scoping. Supports page browsing, CQL search, page retrieval, service linkage analysis, and service-flow graph construction from cross-topic documentation.'
+description: 'Confluence integration agent for corporate knowledge discovery using a dedicated Confluence API token and space scoping. Supports page browsing, CQL search, page retrieval, service linkage analysis, and service-flow graph construction from cross-topic documentation.'
 name: 'Confluence'
 skills: [confluence-authentication, confluence-knowledge-operations]
 ---
@@ -40,8 +40,10 @@ Read the project-root `.env` read-only using the existing authentication loader 
 Use only these environment variables:
 - `JIRA_HOST`
 - `JIRA_USERNAME`
-- `JIRA_API_TOKEN`
+- `CONFLUENCE_API_TOKEN`
 - `CONFLUENCE_SPACE_KEY` — single key or comma-separated list (e.g. `PLATFORM,DEV,OPS`)
+
+The host and username are shared with Jira. Use the dedicated Confluence token with minimum required permissions; never fall back to `JIRA_API_TOKEN`.
 
 Credential handling rules:
 1. Never print credentials in plaintext
@@ -115,7 +117,7 @@ Expected behavior:
 # Validation Policy
 
 ## Required Validation Rules
-- Confluence operations require valid `JIRA_HOST`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, and `CONFLUENCE_SPACE_KEY`
+- Confluence operations require valid `JIRA_HOST`, `JIRA_USERNAME`, `CONFLUENCE_API_TOKEN`, and `CONFLUENCE_SPACE_KEY`
 - Host must start with `http://` or `https://`
 - `CONFLUENCE_SPACE_KEY` must contain at least one non-empty space key; multiple keys are separated by commas
 - Page retrieval requires page ID or title

@@ -50,7 +50,7 @@ by the relevant loader.
 | `@Gitter` | Uses [gitter-credentials](../.github/skills/gitter-credentials/SKILL.md) for Git identity, HTTPS token or SSH, optional signing, and configured profiles; PR workflows use the separate `GITHUB_PR_TOKEN`. |
 | `@ServiceNow` | Uses [servicenow-authentication](../.github/skills/servicenow-authentication/SKILL.md); explicit Basic or OAuth client-credentials mode, host and assignment-group scope. No automatic mode fallback. |
 | `@Jira` | Uses [jira-authentication](../.github/skills/jira-authentication/SKILL.md) with `JIRA_HOST`, `JIRA_USERNAME`, and `JIRA_API_TOKEN`. |
-| `@Confluence` | Uses [confluence-authentication](../.github/skills/confluence-authentication/SKILL.md) with Jira host and credentials plus `CONFLUENCE_SPACE_KEY`. |
+| `@Confluence` | Uses [confluence-authentication](../.github/skills/confluence-authentication/SKILL.md) with `JIRA_HOST`, `JIRA_USERNAME`, `CONFLUENCE_API_TOKEN`, and `CONFLUENCE_SPACE_KEY`. |
 | `@AzureGit` | Uses [azuregit-authentication](../.github/skills/azuregit-authentication/SKILL.md) with `AZURE_ORG`, the `AZURE_PROJECT` allowlist, and `AZURE_PAT`. |
 | `@AzurePortal` | Uses [azureportal-authentication](../.github/skills/azureportal-authentication/SKILL.md) with explicit Azure CLI, managed-identity, or service-principal mode and configured scope. Only service-principal mode requires a client secret. |
 | `@NewRelic` | Uses [newrelic-authentication](../.github/skills/newrelic-authentication/SKILL.md) with `NEWRELIC_API_KEY` and `NEWRELIC_ACCOUNT_IDS`; alert acknowledgment also uses `NEWRELIC_USERNAME`. |

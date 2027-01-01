@@ -1,6 +1,6 @@
 ---
 name: 'confluence-knowledge-operations'
-description: 'Confluence Cloud knowledge operations skill for space browsing, CQL search, page retrieval, schema extraction, service linkage, and service-flow graph generation using Jira credentials plus one or more Confluence space keys.'
+description: 'Confluence Cloud knowledge operations for space browsing, CQL search, page retrieval, schema extraction, service linkage, and service-flow graphs using a dedicated Confluence API token.'
 keywords: ['confluence', 'cql', 'knowledge', 'service', 'graph']
 ---
 
@@ -18,8 +18,10 @@ This skill provides scoped Confluence Cloud knowledge operations for cross-page 
 The skill expects these variables in `.env`:
 - `JIRA_HOST` (example: `https://your-domain.atlassian.net`)
 - `JIRA_USERNAME`
-- `JIRA_API_TOKEN`
+- `CONFLUENCE_API_TOKEN`
 - `CONFLUENCE_SPACE_KEY` — single key or comma-separated list (examples: `PLATFORM` | `PLATFORM,DEV,OPS`)
+
+The host and username are shared with Jira, but `JIRA_API_TOKEN` is not used as a fallback. Grant the Confluence token only the permissions needed.
 
 Security rules:
 - Do not log credential values

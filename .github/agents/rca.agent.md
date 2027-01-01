@@ -88,7 +88,8 @@ authentication skill for mode-specific requirements. Common configuration includ
 | `JIRA_HOST` | Jira | REST API base URL |
 | `JIRA_USERNAME` | Jira | Authentication |
 | `JIRA_API_TOKEN` | Jira | API token |
-| `CONFLUENCE_SPACE_KEY` | Confluence | Allowed spaces; Jira host and credentials are reused |
+| `CONFLUENCE_API_TOKEN` | Confluence | Dedicated API token; Jira host and username are shared |
+| `CONFLUENCE_SPACE_KEY` | Confluence | Allowed spaces |
 | `AZURE_ORG` | AzureGit | DevOps organization |
 | `AZURE_PROJECT` | AzureGit | Scoped project list |
 | `AZURE_PAT` | AzureGit | Read-only PAT |

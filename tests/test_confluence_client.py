@@ -17,6 +17,7 @@ if str(CLIENT_PATH) not in sys.path:
 from confluence_client import (  # noqa: E402
     ConfluenceClient,
     ConfluenceConfig,
+    ConfluenceConfigError,
     ConfluenceValidationError,
 )
 
@@ -133,6 +134,29 @@ class ConfluenceClientExtractionTests(unittest.TestCase):
         self.assertEqual(client._scope_cql_to_space(cql), cql)
 
     # ConfluenceConfig.from_env — space_keys parsing
+
+    def test_config_from_env_uses_confluence_token(self) -> None:
+        env = {
+            "JIRA_HOST": "https://example.atlassian.net",
+            "JIRA_USERNAME": "user@example.com",
+            "JIRA_API_TOKEN": "jira-token",
+            "CONFLUENCE_API_TOKEN": "confluence-token",
+            "CONFLUENCE_SPACE_KEY": "PLATFORM",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            config = ConfluenceConfig.from_env()
+        self.assertEqual(config.api_token, "confluence-token")
+
+    def test_config_from_env_rejects_jira_token_fallback(self) -> None:
+        env = {
+            "JIRA_HOST": "https://example.atlassian.net",
+            "JIRA_USERNAME": "user@example.com",
+            "JIRA_API_TOKEN": "jira-token",
+            "CONFLUENCE_SPACE_KEY": "PLATFORM",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            with self.assertRaisesRegex(ConfluenceConfigError, "CONFLUENCE_API_TOKEN"):
+                ConfluenceConfig.from_env()
 
     def test_config_space_keys_single(self) -> None:
         config = ConfluenceConfig(

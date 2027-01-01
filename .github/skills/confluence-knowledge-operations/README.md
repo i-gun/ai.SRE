@@ -6,7 +6,7 @@ This skill package provides Confluence Cloud page discovery and service-flow ana
 
 - `JIRA_HOST`
 - `JIRA_USERNAME`
-- `JIRA_API_TOKEN`
+- `CONFLUENCE_API_TOKEN`
 - `CONFLUENCE_SPACE_KEY` — single key or comma-separated list (e.g. `PLATFORM` or `PLATFORM,DEV,OPS`)
 
 ## Included Files
@@ -72,7 +72,7 @@ print(graph["space_keys"])  # list of all configured space keys
 
 ## Notes
 
-- Confluence Cloud basic auth uses `JIRA_USERNAME` and `JIRA_API_TOKEN`
+- Confluence Cloud basic auth uses `JIRA_USERNAME` and `CONFLUENCE_API_TOKEN`; there is no fallback to `JIRA_API_TOKEN`. Scope the Confluence token to the permissions required.
 - `CONFLUENCE_SPACE_KEY` accepts a single key (`PLATFORM`) or a comma-separated list (`PLATFORM,DEV,OPS`)
 - All space keys are normalized to uppercase during loading
 - CQL queries are automatically scoped to all configured spaces unless the query already contains a `space =` clause
