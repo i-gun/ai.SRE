@@ -747,3 +747,15 @@ This section is automatically maintained by pre-commit hooks.
 - `tests/test_jira_client.py` - 19 line changes
 
 
+
+## Recent Changes
+
+**Updated: 2027-01-01 20:08:07**
+
+**Files Modified** (4):
+- `.github/agents/servicenow.agent.md` - 31 line changes
+- `.github/skills/servicenow-authentication/SKILL.md` - 28 line changes
+- `.github/skills/servicenow-incident-operations/SKILL.md` - 30 line changes
+- `docs/SERVICENOW_AUTHENTICATION.md` - 13 line changes
+
+

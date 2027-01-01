@@ -31,6 +31,34 @@ actions then run as the person who signs in.
 across runs from a DPAPI-encrypted local file, so writes run as whoever last
 signed in; any program running as that Windows user can decrypt it.
 
+For interactive/Playwright authentication or fallback, follow the authentication
+skill's shared embedded-page lifecycle. Use the existing ServiceNow page in the
+user's embedded browser and its page tools to inspect, navigate, and click or
+select visible controls as needed. Use page-scoped Playwright only if the other
+page tools are insufficient, such as when they cannot inspect the relevant
+iframe; do not launch a separate Chrome window or use the computer-use desktop
+UI. When fields, controls, or the workflow are unclear,
+consult the application's Help/Learn guidance and ask the user to choose or
+clarify rather than guessing. Preserve existing scope and approval safeguards.
+
+Keep the same page and session open through the entire workflow, including
+delegated subtasks, handoffs, and verification; do not close or release them
+until all are complete. If the page ID or session cannot be shared with a
+participant, is lost, or tooling cannot meet this requirement, stop the affected
+work and report the limitation; never bypass authentication, authorization, or
+a 403. Do not invoke the standalone Playwright helper directly or through
+automatic fallback: it launches and closes its own browser. Keeping a session
+open does not enable cross-run caching.
+
+For browser-based writes, validate and submit each record's individual form,
+then read back the saved state, changed fields, and any submitted notes before
+proceeding. A success message alone is not verification. If readback is
+unavailable or does not match, report the outcome as unverified or mismatched
+and stop dependent actions. Before each strict INC→PRB→Jira resolution, inspect
+that incident's current `vendor_ticket` and complete the required PRB/Jira parity
+checks; neither a previous record's checks nor a success message substitutes.
+All existing scope, approval, validation, and strict-flow safeguards still apply.
+
 Security rules:
 - Do not log credential values
 - Do not commit `.env`

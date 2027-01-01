@@ -66,6 +66,35 @@ without the user's explicit request. It is reused across runs, so writes run as
 whoever last signed in. `--status` and `--logout` on
 `scripts/servicenow/playwright_session_auth.py` inspect or delete it.
 
+For interactive/Playwright authentication or fallback, use the existing shared
+ServiceNow page in the user's embedded browser, not a separately launched Chrome
+window or the computer-use desktop UI. Inspect and navigate that same page with
+the embedded browser page tools; click or select visible controls as needed.
+Use page-scoped Playwright only when the other page tools are insufficient, such
+as when they cannot inspect the relevant iframe. The user completes SSO/MFA.
+If fields, controls, or the workflow are unclear, consult
+the application's Help/Learn guidance and ask the user to choose or clarify
+rather than guessing. Existing write approvals and scope restrictions still apply.
+
+Keep the same page and session open throughout the requested workflow, including
+delegated subtasks, handoffs, and verification; do not close, release, dispose,
+or log out until all are complete. Coordinate subtasks without exporting cookies.
+If the page ID or shared session is unavailable to a participant, the session is
+lost, or tooling cannot honor this lifecycle, stop the affected work and report
+the limitation; do not bypass authentication or a 403. The standalone
+`scripts/servicenow/playwright_session_auth.py` launches and closes its own
+browser, so do not use it, directly or via automatic fallback, for this workflow.
+Keeping a session open does not authorize cross-run caching.
+
+For browser-based writes, validate and submit each record's individual form,
+then read back the saved state, changed fields, and any submitted notes before
+proceeding. A success message alone is not verification. If readback is
+unavailable or does not match, report the outcome as unverified or mismatched
+and stop dependent actions. Before each strict INC→PRB→Jira resolution, inspect
+that incident's current `vendor_ticket` and complete the required PRB/Jira parity
+checks; neither a previous record's checks nor a success message substitutes.
+All existing scope, approval, validation, and strict-flow safeguards still apply.
+
 Credential handling rules:
 1. Never print credentials in plaintext
 2. Never commit credentials to version control

@@ -8,6 +8,17 @@ remain unchanged.
 
 ## Browser Session (Playwright)
 
+For agent-led interactive workflows, the ServiceNow agent and authentication
+skill require the user's existing shared embedded page. Navigate and use visible
+controls with the embedded browser page tools; use page-scoped Playwright only
+when those tools are insufficient, such as when they cannot inspect an iframe.
+Keep the same page and session open through all subtasks and verification.
+Preserve existing scope and approval safeguards. The standalone implementation
+described below launches and closes its own browser, including on automatic
+fallback, and cannot meet that requirement. Do not use it for those workflows;
+if the shared page or required page ID is unavailable, stop and report the
+tooling limitation. Do not bypass authentication or a 403.
+
 ```dotenv
 SERVICENOW_AUTH_MODE=playwright_session
 SERVICENOW_HOST=https://<instance>.service-now.com
