@@ -1,6 +1,6 @@
 ---
 name: 'confluence-authentication'
-description: 'Confluence Cloud authentication and configuration validation skill using Jira .env credentials plus one or more Confluence space keys for scoped knowledge operations.'
+description: 'Confluence Cloud authentication and configuration validation using the shared Jira host and username, a dedicated Confluence API token, and scoped space keys.'
 keywords: ['confluence', 'authentication', 'env', 'space', 'validation']
 ---
 
@@ -19,8 +19,10 @@ Read the project-root `.env` read-only using the existing loader when needed and
 
 - `JIRA_HOST`
 - `JIRA_USERNAME`
-- `JIRA_API_TOKEN`
+- `CONFLUENCE_API_TOKEN`
 - `CONFLUENCE_SPACE_KEY` — single key or comma-separated list (e.g. `PLATFORM,DEV,OPS`)
+
+Confluence requires its own token; `JIRA_API_TOKEN` is not a fallback. Configure the token with the minimum Confluence permissions needed.
 
 ## Responsibilities
 

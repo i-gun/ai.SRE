@@ -22,7 +22,7 @@ class ConfluenceAuthConfig:
 def load_confluence_auth_config_from_env() -> ConfluenceAuthConfig:
     host = os.getenv("JIRA_HOST", "").strip()
     username = os.getenv("JIRA_USERNAME", "").strip()
-    api_token = os.getenv("JIRA_API_TOKEN", "").strip()
+    api_token = os.getenv("CONFLUENCE_API_TOKEN", "").strip()
     space_keys_raw = os.getenv("CONFLUENCE_SPACE_KEY", "").strip()
 
     missing = [
@@ -30,7 +30,7 @@ def load_confluence_auth_config_from_env() -> ConfluenceAuthConfig:
         for name, value in [
             ("JIRA_HOST", host),
             ("JIRA_USERNAME", username),
-            ("JIRA_API_TOKEN", api_token),
+            ("CONFLUENCE_API_TOKEN", api_token),
             ("CONFLUENCE_SPACE_KEY", space_keys_raw),
         ]
         if not value

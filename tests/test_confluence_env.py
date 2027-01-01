@@ -21,7 +21,8 @@ from confluence_env import (
 VALID_ENV = {
     "JIRA_HOST": "https://example.atlassian.net",
     "JIRA_USERNAME": "alice@example.com",
-    "JIRA_API_TOKEN": "mytoken123",
+    "CONFLUENCE_API_TOKEN": "mytoken123",
+    "JIRA_API_TOKEN": "jira-token",
     "CONFLUENCE_SPACE_KEY": "ENG",
 }
 
@@ -62,9 +63,9 @@ class TestLoadConfluenceAuthConfigMissingFields(unittest.TestCase):
                 load_confluence_auth_config_from_env()
 
     def test_missing_api_token_raises(self) -> None:
-        env = {k: v for k, v in VALID_ENV.items() if k != "JIRA_API_TOKEN"}
+        env = {k: v for k, v in VALID_ENV.items() if k != "CONFLUENCE_API_TOKEN"}
         with patch.dict(os.environ, env, clear=True):
-            with self.assertRaises(ConfluenceAuthConfigError):
+            with self.assertRaisesRegex(ConfluenceAuthConfigError, "CONFLUENCE_API_TOKEN"):
                 load_confluence_auth_config_from_env()
 
     def test_missing_space_key_raises(self) -> None:
